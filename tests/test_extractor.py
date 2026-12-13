@@ -30,8 +30,17 @@ def test_no_title():
 
 @pytest.mark.parametrize(
     "href",
-    ["", "  ", "#top", "mailto:a@b.com", "javascript:void(0)", "ftp://a",
-     "https://[bad", "https://bad host/", "https://host:abc/"],
+    [
+        "",
+        "  ",
+        "#top",
+        "mailto:a@b.com",
+        "javascript:void(0)",
+        "ftp://a",
+        "https://[bad",
+        "https://bad host/",
+        "https://host:abc/",
+    ],
 )
 def test_no_valid_links(href):
     page = parse_html(f'<title>A</title><a></a><a href="{href}">x</a>', URL)
