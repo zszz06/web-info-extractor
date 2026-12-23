@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.9"
+      - name: Install locked dependencies
+        run: uv sync --locked --group dev
+      - name: Run tests
+        run: uv run --no-sync pytest -q
+      - name: Ruff lint
+        run: uv run --no-sync ruff check .
+      - name: Ruff format
+        run: uv run --no-sync ruff format --check .
+      - name: Build Python distributions
+        run: uv build
+      - name: Verify installed wheel
+        run: |
+          uv venv "$RUNNER_TEMP/wheel-check"
+          python="$RUNNER_TEMP/wheel-check/bin/python"
+          uv pip install --python "$python" dist/*.whl
+          "$python" -I - <<'PY'
+          import web_info_extractor as w
+          print(w.__file__)
+          html = "<title>Demo</title><a href=/docs>A</a><a href=/docs>B</a>"
+          page = w.parse_html(html, "https://example.org/")
+          print(page, page.count)
+          assert (page.title, page.links, page.count) == ("Demo", ["https://example.org/docs"], 1)
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-dist
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+      - name: Build Docker image
+        run: |
+          docker build -t web-info-extractor:0.1.0 .
+          docker images web-info-extractor
+      - name: Run tests in Docker
+        run: docker run --rm web-info-extractor:0.1.0

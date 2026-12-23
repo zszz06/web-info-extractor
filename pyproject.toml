@@ -1,7 +1,7 @@
 [project]
 name = "web-info-extractor"
 version = "0.1.0"
-description = "Extract page titles and unique HTTP links from a URL."
+description = "Extract page titles and unique HTTP(S) links from HTML or a URL."
 readme = "README.md"
 authors = [
     { name = "小哲", email = "1349971758@qq.com" }
@@ -11,6 +11,9 @@ dependencies = [
     "beautifulsoup4>=4.15.0",
     "requests>=2.34.2",
 ]
+
+[project.urls]
+Repository = "https://github.com/zszz06/web-info-extractor"
 
 [project.scripts]
 web-info-extractor = "web_info_extractor:main"
